@@ -13,19 +13,8 @@ const MAX_VERLAUF = 200;        // so viele Schritte kann man zurückgehen
 const MAX_AUSGABE_ZEICHEN = 4000;
 
 const STANDARD_CODE = EINFACH ? `def regel(lebendig):
-    # lebendig: True, wenn die Zelle gerade lebt, sonst False
-    #
-    # Gib zurück, ob die Zelle in der nächsten Generation lebt:
-    # True = lebt, False = tot
-
     return lebendig
 ` : `def regel(lebendig, nachbarn):
-    # lebendig: True, wenn die Zelle gerade lebt, sonst False
-    # nachbarn: Anzahl der lebenden Nachbarzellen (0 bis 8)
-    #
-    # Gib zurück, ob die Zelle in der nächsten Generation lebt:
-    # True = lebt, False = tot
-
     return lebendig
 `;
 
