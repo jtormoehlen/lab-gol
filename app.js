@@ -4,12 +4,22 @@
 // Einstellungen
 // ------------------------------------------------------------------
 const GROESSEN = { klein: [30, 20], mittel: [50, 30], gross: [80, 50] }; // [Breite, Höhe]
-const SPEICHER_CODE = "lab-gol-code";
+// Einfacher Modus (Adresse mit ?einfach): Die Regel bekommt nur "lebendig", nicht "nachbarn".
+// Eigener Speicherplatz, damit Code aus dem einfachen Modus nicht im normalen Modus auftaucht.
+const EINFACH = new URLSearchParams(location.search).has("einfach");
+const SPEICHER_CODE = EINFACH ? "lab-gol-code-einfach" : "lab-gol-code";
 const ZEITLIMIT_MS = 4000;      // so lange darf das Prüfen der Regel dauern
 const MAX_VERLAUF = 200;        // so viele Schritte kann man zurückgehen
 const MAX_AUSGABE_ZEICHEN = 4000;
 
-const STANDARD_CODE = `def regel(lebendig, nachbarn):
+const STANDARD_CODE = EINFACH ? `def regel(lebendig):
+    # lebendig: True, wenn die Zelle gerade lebt, sonst False
+    #
+    # Gib zurück, ob die Zelle in der nächsten Generation lebt:
+    # True = lebt, False = tot
+
+    return lebendig
+` : `def regel(lebendig, nachbarn):
     # lebendig: True, wenn die Zelle gerade lebt, sonst False
     # nachbarn: Anzahl der lebenden Nachbarzellen (0 bis 8)
     #
@@ -540,7 +550,7 @@ function regelUebernehmen() {
     starteWorker();
   }, ZEITLIMIT_MS);
   aktuellerAuftrag = { id, timeout };
-  worker.postMessage({ typ: "regel", id, code: editor.getValue() });
+  worker.postMessage({ typ: "regel", id, code: editor.getValue(), einfach: EINFACH });
 }
 
 function verarbeiteErgebnis(erg) {
@@ -577,6 +587,10 @@ $("uebernehmen").addEventListener("click", regelUebernehmen);
 // Hilfe
 // ------------------------------------------------------------------
 $("hilfe-knopf").addEventListener("click", () => $("hilfe").showModal());
+if (EINFACH) {
+  $("hilfe-kopf").textContent = "def regel(lebendig):\n    ...\n    return True   # Zelle lebt\n    return False  # Zelle ist tot";
+  $("hilfe-nachbarn").hidden = true;
+}
 
 // ------------------------------------------------------------------
 // Start

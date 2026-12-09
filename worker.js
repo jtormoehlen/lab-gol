@@ -35,7 +35,9 @@ def _fehler(e, aufruf=None):
     return {"ok": False, "art": art, "meldung": meldung,
             "hinweis": HINWEISE.get(art, ""), "zeile": zeile, "aufruf": aufruf}
 
-def lade_regel(code):
+def lade_regel(code, einfach=False):
+    kopf = "def regel(lebendig):" if einfach else "def regel(lebendig, nachbarn):"
+    hinweis_kopf = "Sie muss so beginnen:  " + kopf
     ausgaben = []
     puffer = io.StringIO()
     alt = sys.stdout
@@ -65,17 +67,21 @@ def lade_regel(code):
         if regel is None:
             return antwort({"ok": False, "art": "Keine Regel",
                 "meldung": "Es gibt keine Funktion mit dem Namen regel.",
-                "hinweis": "Sie muss so beginnen:  def regel(lebendig, nachbarn):"})
+                "hinweis": hinweis_kopf})
         if not callable(regel):
             return antwort({"ok": False, "art": "Keine Regel",
                 "meldung": "regel ist keine Funktion.",
-                "hinweis": "Sie muss so beginnen:  def regel(lebendig, nachbarn):"})
+                "hinweis": hinweis_kopf})
         try:
-            inspect.signature(regel).bind(True, 0)
+            if einfach:
+                inspect.signature(regel).bind(True)
+            else:
+                inspect.signature(regel).bind(True, 0)
         except TypeError:
             return antwort({"ok": False, "art": "Falsche Parameter",
-                "meldung": "regel muss genau zwei Parameter haben.",
-                "hinweis": "Sie muss so beginnen:  def regel(lebendig, nachbarn):"})
+                "meldung": "regel muss genau einen Parameter haben." if einfach
+                           else "regel muss genau zwei Parameter haben.",
+                "hinweis": hinweis_kopf})
         except ValueError:
             pass
 
@@ -83,9 +89,9 @@ def lade_regel(code):
         for lebendig in (False, True):
             reihe = []
             for nachbarn in range(9):
-                aufruf = f"regel({lebendig}, {nachbarn})"
+                aufruf = f"regel({lebendig})" if einfach else f"regel({lebendig}, {nachbarn})"
                 try:
-                    wert = regel(lebendig, nachbarn)
+                    wert = regel(lebendig) if einfach else regel(lebendig, nachbarn)
                 except Exception as e:
                     return antwort(_fehler(e, aufruf))
                 finally:
@@ -119,12 +125,12 @@ const bereit = (async () => {
 
 onmessage = async (e) => {
   await bereit;
-  const { typ, id, code } = e.data;
+  const { typ, id, code, einfach } = e.data;
   if (typ !== "regel" || !pyodide) return;
   let ergebnis;
   try {
     const lade = pyodide.globals.get("lade_regel");
-    ergebnis = JSON.parse(lade(code));
+    ergebnis = JSON.parse(lade(code, !!einfach));
     lade.destroy();
   } catch (fehler) {
     ergebnis = { ok: false, art: "Interner Fehler", meldung: String(fehler), hinweis: "", ausgaben: [] };

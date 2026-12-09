@@ -102,13 +102,13 @@
     <h3>Die Funktion <code>regel</code></h3>
     <p>Du schreibst in Python die Funktion <code>regel</code>. Sie entscheidet für <b>eine einzelne Zelle</b>,
       ob diese in der nächsten Generation lebt. Das Programm ruft sie für jede Zelle im Grid auf.</p>
-<pre>def regel(lebendig, nachbarn):
+<pre id="hilfe-kopf">def regel(lebendig, nachbarn):
     ...
     return True   # Zelle lebt
     return False  # Zelle ist tot</pre>
     <ul>
       <li><code>lebendig</code> ist <code>True</code>, wenn die Zelle gerade lebt, sonst <code>False</code>.</li>
-      <li><code>nachbarn</code> ist die Anzahl der lebenden Nachbarzellen – eine Zahl von 0 bis 8.
+      <li id="hilfe-nachbarn"><code>nachbarn</code> ist die Anzahl der lebenden Nachbarzellen – eine Zahl von 0 bis 8.
         Das Zählen übernimmt das Programm für dich.</li>
     </ul>
     <p>Mit <b>Regel übernehmen</b> (oder <kbd>Strg</kbd> + <kbd>Enter</kbd>) wird deine Regel geprüft und aktiviert.
